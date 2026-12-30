@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I giochi di Pensionati Informati</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06301f;color:#fffdf5;font-family:"Segoe UI",system-ui,sans-serif;text-align:center;padding:14px}
+main{max-width:520px;margin:0 auto}
+h1{color:#ffd54a;font-size:26px;margin:6px 0 14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+nav button{font-size:16px;padding:10px 2px}
+h2{font-size:22px;margin-bottom:6px}
+a.video{display:block;margin:14px 0 8px;padding:14px;border-radius:12px;background:#ffd54a;color:#14261d;font-weight:700;font-size:19px;text-decoration:none}
+button{font:700 19px "Segoe UI",system-ui,sans-serif;border:0;border-radius:12px;padding:14px 8px;cursor:pointer;background:#fffdf5;color:#14261d}
+nav button.on{background:#ffd54a}
+#regole{font-size:19px;line-height:1.4;margin-bottom:12px;min-height:54px}
+#griglia{display:grid;background:#14261d;border:4px solid #14261d;width:100%;aspect-ratio:1;touch-action:manipulation}
+.c{background:#fffdf5;color:#14261d;border:1px solid #7d8a83;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;min-width:0;min-height:0;overflow:hidden}
+.c.fisso{color:#14261d}
+.c.mio{color:#1565c0}
+.c.r{border-right:4px solid #14261d}
+.c.b{border-bottom:4px solid #14261d}
+.c.scelto{outline:5px solid #ffd54a;outline-offset:-5px}
+.c svg{width:74%;height:74%}
+.pallino{background:#2f7d4f;color:#fff;border-radius:50%;width:70%;height:70%;display:flex;align-items:center;justify-content:center;font-size:32px}
+#azioni{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+#esito{font-size:22px;font-weight:700;color:#ffd54a;margin-top:14px;min-height:60px}
+footer{font-size:15px;opacity:.8;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>I giochi di Pensionati Informati</h1>
+<nav id="menu"></nav>
+<h2 id="titolo"></h2>
+<p id="regole"></p>
+<div id="griglia"></div>
+<div id="azioni">
+<button id="controlla">Controlla</button>
+<button id="aiuto">Aiuto</button>
+<button id="ricomincia">Ricomincia</button>
+</div>
+<p id="esito" role="status"></p>
+<a class="video" href="https://www.youtube.com/@pensionatiinformati" target="_blank" rel="noopener">▶ Pensioni: guarda i nostri video</a>
+<footer>Nessuna registrazione, nessun dato richiesto.</footer>
+</main>
+<script>
+const GIORNI = [{"data": "2026-12-30", "etichetta": "mer 30/12", "tipo": "sudoku", "dati": {"schema": [[6, 0, 2, 4, 0, 3], [0, 0, 0, 0, 0, 0], [4, 1, 0, 2, 0, 6], [2, 0, 0, 0, 0, 4], [3, 0, 1, 0, 4, 0], [0, 0, 4, 3, 6, 0]], "soluzione": [[6, 5, 2, 4, 1, 3], [1, 4, 3, 6, 2, 5], [4, 1, 5, 2, 3, 6], [2, 3, 6, 1, 5, 4], [3, 6, 1, 5, 4, 2], [5, 2, 4, 3, 6, 1]]}}, {"data": "2026-12-31", "etichetta": "gio 31/12", "tipo": "fiori", "dati": {"aiuole": [[3, 3, 0, 2, 1, 1], [3, 3, 2, 2, 2, 1], [3, 3, 3, 2, 4, 1], [3, 5, 4, 4, 4, 4], [3, 5, 5, 4, 4, 4], [5, 5, 5, 4, 4, 4]], "soluzione": [2, 5, 3, 0, 4, 1]}}, {"data": "2027-01-01", "etichetta": "ven 1/1", "tipo": "caffe", "dati": {"schema": [[0, 0, 2, 0, 0, 1], [2, 0, 0, 0, 0, 0], [0, 1, 0, 2, 0, 0], [2, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 1]], "soluzione": [[1, 2, 2, 1, 2, 1], [2, 1, 1, 2, 1, 2], [1, 1, 2, 2, 1, 2], [2, 2, 1, 1, 2, 1], [1, 1, 2, 2, 1, 2], [2, 2, 1, 1, 2, 1]]}}, {"data": "2027-01-02", "etichetta": "sab 2/1", "tipo": "orti", "dati": {"numeri": [[1, 0, 2], [1, 1, 6], [1, 4, 3], [2, 0, 6], [4, 2, 6], [4, 4, 2]], "soluzione": [[0, 0, 1, 0], [0, 1, 1, 3], [0, 4, 2, 4], [2, 0, 4, 1], [2, 2, 4, 3], [3, 4, 4, 4]]}}, {"data": "2027-01-03", "etichetta": "dom 3/1", "tipo": "sudoku", "dati": {"schema": [[0, 4, 3, 0, 0, 6], [6, 0, 0, 0, 4, 0], [5, 0, 0, 0, 0, 2], [3, 0, 1, 0, 6, 5], [2, 0, 0, 0, 1, 0], [0, 1, 0, 2, 5, 0]], "soluzione": [[1, 4, 3, 5, 2, 6], [6, 5, 2, 3, 4, 1], [5, 6, 4, 1, 3, 2], [3, 2, 1, 4, 6, 5], [2, 3, 5, 6, 1, 4], [4, 1, 6, 2, 5, 3]]}}, {"data": "2027-01-04", "etichetta": "lun 4/1", "tipo": "fiori", "dati": {"aiuole": [[0, 0, 0, 0, 0, 0], [1, 4, 0, 0, 0, 2], [4, 4, 4, 4, 0, 2], [4, 4, 4, 3, 2, 2], [4, 4, 4, 3, 5, 5], [4, 4, 4, 3, 5, 5]], "soluzione": [2, 0, 5, 3, 1, 4]}}, {"data": "2027-01-05", "etichetta": "mar 5/1", "tipo": "caffe", "dati": {"schema": [[0, 0, 1, 0, 0, 0], [1, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0], [0, 0, 0, 2, 0, 2]], "soluzione": [[2, 2, 1, 1, 2, 1], [1, 2, 1, 1, 2, 2], [2, 1, 2, 2, 1, 1], [2, 1, 1, 2, 2, 1], [1, 2, 2, 1, 1, 2], [1, 1, 2, 2, 1, 2]]}}];
+let D={};
+const chicco='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="13" ry="18" fill="#6b3f21"/><path d="M22 3 C13 14 27 26 18 37" stroke="#e9d2b8" stroke-width="3" fill="none"/></svg>';
+const limone='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="12.5" fill="#f5c400" stroke="#a88400" stroke-width="1.5"/><circle cx="3.5" cy="20" r="2.5" fill="#f5c400"/><circle cx="36.5" cy="20" r="2.5" fill="#f5c400"/></svg>';
+const fiore='<svg viewBox="0 0 40 40"><g fill="#c2255c"><circle cx="31" cy="20" r="7.5"/><circle cx="25.5" cy="29.5" r="7.5"/><circle cx="14.5" cy="29.5" r="7.5"/><circle cx="9" cy="20" r="7.5"/><circle cx="14.5" cy="10.5" r="7.5"/><circle cx="25.5" cy="10.5" r="7.5"/></g><circle cx="20" cy="20" r="6.5" fill="#ffd54a"/></svg>';
+const colori=["#f6b8a9","#b9dcf2","#c9e8b0","#fbe6a2","#dccbef","#e6d3bd"];
+const tinte=["#a8d5a2","#f6c28b","#a9cdea","#e7b6d8","#f3e08f","#c6b9e8","#f2a8a0","#b8e0d8","#d8c3a5","#cfd8dc","#ffd6e0","#dcedc1"];
+const GIOCHI=[
+{id:"sudoku",nome:"Sudoku facile",regole:"Tocca una casella per cambiare il numero, da 1 a 6. Mai due uguali in riga, colonna o riquadro."},
+{id:"fiori",nome:"Un fiore per aiuola",regole:"1 fiore per colore, riga e colonna. I fiori non si toccano. Un tocco: ✕ (qui no). Due tocchi: fiore."},
+{id:"caffe",nome:"Caffè e limone",regole:"In ogni riga e colonna 3 chicchi e 3 limoni, mai tre uguali di fila. Tocca per cambiare."},
+{id:"orti",nome:"Gli orti",regole:"Fai rettangoli grandi quanto il numero: tocca un angolo, poi l'angolo opposto. Tocca un orto per toglierlo."}
+];
+const el=id=>document.getElementById(id);
+let stato={};
+const salvati=[];
+let giorno=0;
+let g="sudoku";
+
+function nuovo(id){
+  if(id==="sudoku") return D.sudoku.schema.map(r=>r.slice());
+  if(id==="caffe") return D.caffe.schema.map(r=>r.slice());
+  if(id==="fiori") return Array.from({length:6},()=>Array(6).fill(0));
+  return {orti:[],angolo:null};
+}
+const lato=()=>g==="orti"?5:6;
+
+function disegna(){
+  const gr=el("griglia"), n=lato(), s=stato[g];
+  salvati[giorno]=s;
+  gr.style.gridTemplateColumns=gr.style.gridTemplateRows=`repeat(${n},1fr)`;
+  gr.innerHTML="";
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+    const c=document.createElement("button");
+    c.className="c"; c.dataset.r=r; c.dataset.k=k;
+    c.setAttribute("aria-label",`riga ${r+1} colonna ${k+1}`);
+    if(g==="sudoku"){
+      if(s[r][k]){c.textContent=s[r][k]; c.classList.add(D.sudoku.schema[r][k]?"fisso":"mio")}
+      if(k===2)c.classList.add("r"); if(r===1||r===3)c.classList.add("b");
+    }else if(g==="caffe"){
+      c.innerHTML=s[r][k]===1?chicco:s[r][k]===2?limone:"";
+      if(D.caffe.schema[r][k])c.style.background="#e9e4d2";
+    }else if(g==="fiori"){
+      const reg=D.fiori.aiuole;
+      c.style.background=colori[reg[r][k]];
+      c.innerHTML=s[r][k]===2?fiore:s[r][k]===1?"✕":"";
+      if(k<5&&reg[r][k]!==reg[r][k+1])c.classList.add("r");
+      if(r<5&&reg[r][k]!==reg[r+1][k])c.classList.add("b");
+    }else{
+      const i=s.orti.findIndex(o=>dentro(o,r,k));
+      if(i>=0){
+        const o=s.orti[i]; c.style.background=tinte[i%tinte.length];
+        if(k===o[3])c.classList.add("r"); if(r===o[2])c.classList.add("b");
+      }
+      const num=D.orti.numeri.find(x=>x[0]===r&&x[1]===k);
+      if(num)c.innerHTML=`<span class="pallino">${num[2]}</span>`;
+      if(s.angolo&&s.angolo[0]===r&&s.angolo[1]===k)c.classList.add("scelto");
+    }
+    c.onclick=()=>tocca(r,k);
+    gr.appendChild(c);
+  }
+}
+const dentro=(o,r,k)=>r>=o[0]&&r<=o[2]&&k>=o[1]&&k<=o[3];
+
+function tocca(r,k){
+  const s=stato[g]; el("esito").textContent="";
+  if(g==="sudoku"){ if(D.sudoku.schema[r][k])return; s[r][k]=(s[r][k]+1)%7 }
+  else if(g==="caffe"){ if(D.caffe.schema[r][k])return; s[r][k]=(s[r][k]+1)%3 }
+  else if(g==="fiori"){ s[r][k]=(s[r][k]+1)%3 }
+  else{
+    const i=s.orti.findIndex(o=>dentro(o,r,k));
+    if(!s.angolo){ if(i>=0)s.orti.splice(i,1); else s.angolo=[r,k] }
+    else{
+      const [a,b]=s.angolo, o=[Math.min(a,r),Math.min(b,k),Math.max(a,r),Math.max(b,k)];
+      s.angolo=null;
+      if(s.orti.some(x=>!(x[2]<o[0]||x[0]>o[2]||x[3]<o[1]||x[1]>o[3])))el("esito").textContent="Questo orto si sovrappone a un altro.";
+      else s.orti.push(o);
+    }
+  }
+  disegna();
+  if(risolto())el("esito").textContent="🎉 Bravo, hai risolto il gioco!";
+}
+
+function risolto(){
+  const s=stato[g];
+  if(g==="sudoku"||g==="caffe")return s.every((riga,r)=>riga.every((v,k)=>v===D[g].soluzione[r][k]));
+  if(g==="fiori")return s.every((riga,r)=>riga.every((v,k)=>(v===2)===(D.fiori.soluzione[r]===k)));
+  const chiavi=a=>a.map(String).sort().join(";");
+  return chiavi(s.orti)===chiavi(D.orti.soluzione);
+}
+
+el("controlla").onclick=()=>{
+  if(risolto()){el("esito").textContent="🎉 Bravo, hai risolto il gioco!";return}
+  const s=stato[g]; let errori=0;
+  if(g==="sudoku"||g==="caffe")s.forEach((riga,r)=>riga.forEach((v,k)=>{if(v&&v!==D[g].soluzione[r][k])errori++}));
+  else if(g==="fiori")s.forEach((riga,r)=>riga.forEach((v,k)=>{if((v===2&&D.fiori.soluzione[r]!==k)||(v===1&&D.fiori.soluzione[r]===k))errori++}));
+  else s.orti.forEach(o=>{if(!D.orti.soluzione.some(x=>String(x)===String(o)))errori++});
+  el("esito").textContent=errori?`Ci sono ${errori} errori. Riprova!`:"Finora è tutto giusto, continua!";
+};
+
+el("aiuto").onclick=()=>{
+  const s=stato[g];
+  if(g==="sudoku"||g==="caffe"){
+    for(let r=0;r<6;r++)for(let k=0;k<6;k++)if(s[r][k]!==D[g].soluzione[r][k]){s[r][k]=D[g].soluzione[r][k];return fine()}
+  }else if(g==="fiori"){
+    for(let r=0;r<6;r++){const k=D.fiori.soluzione[r];if(s[r][k]!==2){s[r].forEach((v,j)=>{if(v===2)s[r][j]=0});s[r][k]=2;return fine()}}
+  }else{
+    const o=D.orti.soluzione.find(x=>!s.orti.some(y=>String(y)===String(x)));
+    if(o){s.orti=s.orti.filter(x=>x[2]<o[0]||x[0]>o[2]||x[3]<o[1]||x[1]>o[3]);s.orti.push(o);s.angolo=null;return fine()}
+  }
+  function fine(){disegna();el("esito").textContent=risolto()?"🎉 Gioco completato!":"Ti ho sistemato una mossa."}
+};
+
+el("ricomincia").onclick=()=>{stato[g]=nuovo(g);el("esito").textContent="";disegna()};
+
+function scegli(i){
+  giorno=i; const x=GIORNI[i]; g=x.tipo; D={[g]:x.dati}; stato={[g]:salvati[i]||nuovo(g)};
+  const info=GIOCHI.find(y=>y.id===g);
+  el("titolo").textContent=info.nome+" · "+x.etichetta;
+  el("regole").textContent=info.regole;
+  el("esito").textContent="";
+  [...el("menu").children].forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+  disegna();
+}
+const ora=new Date(), oggi=[ora.getFullYear(),ora.getMonth()+1,ora.getDate()].map(v=>String(v).padStart(2,"0")).join("-");
+let visibili=GIORNI.map((x,i)=>i).filter(i=>GIORNI[i].data<=oggi);
+if(!visibili.length)visibili=GIORNI.map((x,i)=>i); // prima del via: si vedono tutti, per prova
+visibili.forEach(i=>{const b=document.createElement("button");b.textContent=GIORNI[i].etichetta;b.dataset.i=i;b.onclick=()=>scegli(i);el("menu").appendChild(b)});
+scegli(oggi<GIORNI[0].data?0:visibili[visibili.length-1]);
+</script>
+</body>
+</html>
