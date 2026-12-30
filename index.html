@@ -44,7 +44,7 @@ footer{font-size:15px;opacity:.8;margin-top:6px}
 <button id="ricomincia">Ricomincia</button>
 </div>
 <p id="esito" role="status"></p>
-<footer>Nessuna registrazione, nessun dato richiesto.</footer>
+<footer>Nessuna registrazione, nessun dato richiesto. Contiamo solo le visite, senza cookie.</footer>
 </main>
 <script>
 const GIORNI = [{"data": "2026-12-30", "etichetta": "mer 30/12", "tipo": "sudoku", "dati": {"schema": [[6, 0, 2, 4, 0, 3], [0, 0, 0, 0, 0, 0], [4, 1, 0, 2, 0, 6], [2, 0, 0, 0, 0, 4], [3, 0, 1, 0, 4, 0], [0, 0, 4, 3, 6, 0]], "soluzione": [[6, 5, 2, 4, 1, 3], [1, 4, 3, 6, 2, 5], [4, 1, 5, 2, 3, 6], [2, 3, 6, 1, 5, 4], [3, 6, 1, 5, 4, 2], [5, 2, 4, 3, 6, 1]]}}, {"data": "2026-12-31", "etichetta": "gio 31/12", "tipo": "fiori", "dati": {"aiuole": [[3, 3, 0, 2, 1, 1], [3, 3, 2, 2, 2, 1], [3, 3, 3, 2, 4, 1], [3, 5, 4, 4, 4, 4], [3, 5, 5, 4, 4, 4], [5, 5, 5, 4, 4, 4]], "soluzione": [2, 5, 3, 0, 4, 1]}}, {"data": "2027-01-01", "etichetta": "ven 1/1", "tipo": "caffe", "dati": {"schema": [[0, 0, 2, 0, 0, 1], [2, 0, 0, 0, 0, 0], [0, 1, 0, 2, 0, 0], [2, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 1]], "soluzione": [[1, 2, 2, 1, 2, 1], [2, 1, 1, 2, 1, 2], [1, 1, 2, 2, 1, 2], [2, 2, 1, 1, 2, 1], [1, 1, 2, 2, 1, 2], [2, 2, 1, 1, 2, 1]]}}, {"data": "2027-01-02", "etichetta": "sab 2/1", "tipo": "orti", "dati": {"numeri": [[1, 0, 2], [1, 1, 6], [1, 4, 3], [2, 0, 6], [4, 2, 6], [4, 4, 2]], "soluzione": [[0, 0, 1, 0], [0, 1, 1, 3], [0, 4, 2, 4], [2, 0, 4, 1], [2, 2, 4, 3], [3, 4, 4, 4]]}}, {"data": "2027-01-03", "etichetta": "dom 3/1", "tipo": "sudoku", "dati": {"schema": [[0, 4, 3, 0, 0, 6], [6, 0, 0, 0, 4, 0], [5, 0, 0, 0, 0, 2], [3, 0, 1, 0, 6, 5], [2, 0, 0, 0, 1, 0], [0, 1, 0, 2, 5, 0]], "soluzione": [[1, 4, 3, 5, 2, 6], [6, 5, 2, 3, 4, 1], [5, 6, 4, 1, 3, 2], [3, 2, 1, 4, 6, 5], [2, 3, 5, 6, 1, 4], [4, 1, 6, 2, 5, 3]]}}, {"data": "2027-01-04", "etichetta": "lun 4/1", "tipo": "fiori", "dati": {"aiuole": [[0, 0, 0, 0, 0, 0], [1, 4, 0, 0, 0, 2], [4, 4, 4, 4, 0, 2], [4, 4, 4, 3, 2, 2], [4, 4, 4, 3, 5, 5], [4, 4, 4, 3, 5, 5]], "soluzione": [2, 0, 5, 3, 1, 4]}}, {"data": "2027-01-05", "etichetta": "mar 5/1", "tipo": "caffe", "dati": {"schema": [[0, 0, 1, 0, 0, 0], [1, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0], [0, 0, 0, 2, 0, 2]], "soluzione": [[2, 2, 1, 1, 2, 1], [1, 2, 1, 1, 2, 2], [2, 1, 2, 2, 1, 1], [2, 1, 1, 2, 2, 1], [1, 2, 2, 1, 1, 2], [1, 1, 2, 2, 1, 2]]}}];
@@ -111,7 +111,15 @@ function disegna(){
 }
 const dentro=(o,r,k)=>r>=o[0]&&r<=o[2]&&k>=o[1]&&k<=o[3];
 
+const contati={};
+function conta(cosa){
+  const nome=cosa+"-"+g+"-"+GIORNI[giorno].data;
+  if(contati[nome]||!window.goatcounter||!window.goatcounter.count)return;
+  contati[nome]=true;
+  window.goatcounter.count({path:nome,title:nome,event:true});
+}
 function tocca(r,k){
+  conta("giocato");
   const s=stato[g]; el("esito").textContent="";
   if(g==="sudoku"){ if(D.sudoku.schema[r][k])return; s[r][k]=(s[r][k]+1)%7 }
   else if(g==="caffe"){ if(D.caffe.schema[r][k])return; s[r][k]=(s[r][k]+1)%3 }
@@ -127,7 +135,7 @@ function tocca(r,k){
     }
   }
   disegna();
-  if(risolto())el("esito").textContent="🎉 Bravo, hai risolto il gioco!";
+  if(risolto()){el("esito").textContent="🎉 Bravo, hai risolto il gioco!";conta("risolto")}
 }
 
 function risolto(){
@@ -177,5 +185,6 @@ if(!visibili.length)visibili=GIORNI.map((x,i)=>i); // prima del via: si vedono t
 visibili.forEach(i=>{const b=document.createElement("button");b.textContent=GIORNI[i].etichetta;b.dataset.i=i;b.onclick=()=>scegli(i);el("menu").appendChild(b)});
 scegli(oggi<GIORNI[0].data?0:visibili[visibili.length-1]);
 </script>
+<script data-goatcounter="https://pensionatiinformati.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
